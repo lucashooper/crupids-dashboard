@@ -2613,9 +2613,159 @@
   .auth-modal--required .modal-close {
     display: none !important;
   }
+
+  /* ═════════ Glass theme (cleaner, softer outlines) ═════════ */
+  :root {
+    color-scheme: dark;
+    --border-subtle: rgba(255,255,255,0.055);
+    --border-glow: rgba(255,255,255,0.09);
+    --glass-fill: rgba(255,255,255,0.028);
+    --glass-fill-hover: rgba(255,255,255,0.045);
+    --glass-edge: rgba(255,255,255,0.055);
+    --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  html, body { background: #000; }
+  body::before {
+    background:
+      radial-gradient(ellipse 55% 38% at 50% 8%, rgba(46,204,150,0.11) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 85% 95%, rgba(46,204,150,0.035) 0%, transparent 70%);
+    filter: blur(30px);
+  }
+  body::after { display: none; }
+
+  /* Thin, dark scrollbars (no white bar) */
+  ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.08); border-radius: 999px;
+    border: 3px solid transparent; background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); background-clip: padding-box; border: 3px solid transparent; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+
+  /* Cards */
+  .card, .gm-card, .learn-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 100%);
+    border: 1px solid var(--glass-edge);
+    border-radius: 24px;
+    box-shadow: var(--glass-highlight), 0 20px 60px rgba(0,0,0,0.35);
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  }
+  .learn-card::before { opacity: 0.35; }
+  .gm-all-done {
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 0%, rgba(46,204,150,0.09) 0%, transparent 70%),
+      linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 100%);
+    border-color: rgba(46,204,150,0.14);
+    box-shadow: inset 0 1px 0 rgba(46,204,150,0.10), 0 20px 60px rgba(0,0,0,0.35), 0 0 40px rgba(46,204,150,0.05);
+  }
+
+  /* Day ring: soft glow behind the ring, like a glass orb */
+  .ring-container { position: relative; }
+  .ring-container::before {
+    content: ''; position: absolute; inset: 8%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(46,204,150,0.10) 0%, transparent 70%);
+    filter: blur(14px);
+  }
+  .ring-mode-btn { background: var(--glass-fill); border-color: var(--glass-edge); }
+  .ring-mode-btn:hover { background: var(--glass-fill-hover); }
+
+  /* Goal ticker */
+  .goal-ticker {
+    background: var(--glass-fill);
+    background-image: none;
+    border: 1px solid var(--glass-edge);
+    border-radius: 14px;
+    box-shadow: var(--glass-highlight);
+  }
+
+  /* Tabs */
+  .dash-tabs {
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    border-radius: 18px;
+    padding: 5px;
+  }
+  .dash-tab { border-radius: 13px; }
+  .dash-tab.is-active {
+    background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.05) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 4px 14px rgba(0,0,0,0.25);
+  }
+  .today-filter { background: var(--glass-fill); border-color: var(--glass-edge); border-radius: 12px; }
+
+  /* Rows */
+  .goal-item {
+    background: var(--glass-fill);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 16px;
+  }
+  .goal-item:hover { background: var(--glass-fill-hover); }
+  .goal-item.goal-done { background: rgba(46,204,150,0.025); }
+
+  /* Composer + chips + inputs */
+  .gm-compose-box {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--glass-edge);
+    border-radius: 18px;
+  }
+  .gm-chip {
+    background: var(--glass-fill);
+    border-color: var(--glass-edge);
+    border-radius: 999px;
+  }
+  .gm-chip:hover { background: var(--glass-fill-hover); }
+  .gm-compose-submit { box-shadow: 0 6px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.6); }
+  .habit-step-input, .reflection-bullet-input, .learn-input, .learn-textarea, .text-prompt-input, .modal-input, .auth-input {
+    background: rgba(255,255,255,0.025);
+    border-color: var(--glass-edge);
+  }
+  .habit-streak-pill.is-cold, .gm-streak { background: var(--glass-fill); border-color: var(--glass-edge); }
+
+  /* Modals: glass sheet + stat tiles */
+  .modal-overlay { background: rgba(0,0,0,0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .modal {
+    background: linear-gradient(180deg, rgba(22,22,24,0.92) 0%, rgba(12,12,13,0.94) 100%);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 26px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 80px rgba(0,0,0,0.6);
+  }
+  .modal-stat {
+    background: var(--glass-fill);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 14px;
+  }
+  .modal .modal-save-btn {
+    background: var(--glass-fill-hover);
+    color: var(--text-primary);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    font-weight: 600;
+  }
+  .modal .modal-save-btn:hover { background: rgba(255,255,255,0.08); filter: none; }
+  .modal #modalSave, .modal #textPromptOk, .modal #dayTimerApply, .modal #authPrimaryBtn {
+    background: linear-gradient(180deg, #FFFFFF 0%, #E8E5DD 100%);
+    color: #0A0A0B; border: none; font-weight: 700;
+  }
+  .ctx-menu, .gm-popover {
+    background: rgba(20,20,22,0.92) !important;
+    border: 1px solid rgba(255,255,255,0.07) !important;
+    border-radius: 14px !important;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5) !important;
+  }
+
+  /* Mac app: hidden title bar, keep content clear of the window buttons */
+  html.is-desktop body { padding-top: 52px; }
+  html.is-desktop .desktop-drag-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 900;
+    -webkit-app-region: drag;
+  }
+  html.is-desktop #profilePicWrap { position: relative; z-index: 901; -webkit-app-region: no-drag; }
 </style>
 </head>
 <body>
+<script>if (window.crupidsDesktop) { document.documentElement.classList.add('is-desktop'); document.write('<div class="desktop-drag-bar"></div>'); }</script>
 <!-- Profile Section -->
 <div class="profile-section">
   <div class="profile-pic-wrap" id="profilePicWrap" title="Open settings">
