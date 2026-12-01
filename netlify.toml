@@ -4,6 +4,10 @@
   command = "npm run build"
   publish = "dist"
 
+[build.environment]
+  # The Mac app's Electron binary isn't needed to build the website.
+  ELECTRON_SKIP_BINARY_DOWNLOAD = "1"
+
 # index.html redirects to dashboard; keep SPA-style fallback for direct /dashboard.html visits.
 [[redirects]]
   from = "/dashboard"

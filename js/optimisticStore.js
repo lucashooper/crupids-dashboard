@@ -37,9 +37,52 @@ let lastPushedPrefsJson = null;
 let knownLearningIds = new Set();
 let knownHabitIds = new Set();
 
+/**
+ * Mac app: data lives as JSON files in a folder on disk (see electron/vault.cjs),
+ * with an in-memory copy for fast reads. The web version keeps using localStorage.
+ */
+const desktopStore =
+  typeof window !== 'undefined' && window.crupidsDesktop?.store ? window.crupidsDesktop.store : null;
+
+export const isDesktopApp = Boolean(desktopStore);
+
+/** key -> JSON string, same shape as localStorage. */
+const backing = (() => {
+  if (!desktopStore) return localStorage;
+  const mem = new Map();
+  try {
+    for (const [k, v] of Object.entries(desktopStore.loadAll())) mem.set(k, v);
+    console.info('[store] loaded', mem.size, 'items from the data folder');
+  } catch (err) {
+    console.error('[store] could not read the data folder:', err?.message || err);
+  }
+  return {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => {
+      desktopStore.set(k, v);
+      mem.set(k, String(v));
+    },
+    removeItem: (k) => {
+      desktopStore.remove(k);
+      mem.delete(k);
+    },
+    keys: () => [...mem.keys()],
+  };
+})();
+
+function backingKeys() {
+  if (backing.keys) return backing.keys();
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k) keys.push(k);
+  }
+  return keys;
+}
+
 function readLocal(key) {
   try {
-    const v = localStorage.getItem(key);
+    const v = backing.getItem(key);
     return v ? JSON.parse(v) : null;
   } catch {
     return null;
@@ -48,9 +91,9 @@ function readLocal(key) {
 
 function writeLocal(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    backing.setItem(key, JSON.stringify(value));
   } catch (err) {
-    console.error('[sync] localStorage write failed:', key, err?.message || err);
+    console.error('[sync] local write failed:', key, err?.message || err);
     throw err;
   }
   if (key.startsWith('goals:')) {
@@ -59,7 +102,7 @@ function writeLocal(key, value) {
 }
 
 function removeLocal(key) {
-  localStorage.removeItem(key);
+  backing.removeItem(key);
 }
 
 function isSyncedDataKey(key) {
@@ -139,12 +182,7 @@ export function storeDelete(key) {
 }
 
 export function storeListKeys(prefix) {
-  const keys = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k && k.startsWith(prefix)) keys.push(k);
-  }
-  return keys;
+  return backingKeys().filter((k) => k.startsWith(prefix));
 }
 
 export function getSyncedUserId() {

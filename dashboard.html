@@ -1492,6 +1492,9 @@
     padding: 28px 32px;
     max-width: 500px;
     width: 100%;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    color-scheme: dark;
     border: 1px solid rgba(255,255,255,0.15);
     box-shadow: 0 20px 60px rgba(0,0,0,0.6);
   }
@@ -1519,6 +1522,13 @@
   .modal-close:hover {
     background: rgba(255,255,255,0.08);
     color: var(--text-primary);
+  }
+  .data-tools-row { display: flex; gap: 8px; }
+  .data-tools-row .modal-save-btn { flex: 1; margin-top: 0; }
+  #desktopCheckUpdatesBtn { margin-top: 8px; }
+  .desktop-data-dir {
+    max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px;
   }
   .modal-section {
     margin-bottom: 20px;
@@ -2921,6 +2931,35 @@
       </div>
     </div>
 
+    <div class="modal-section hidden" id="desktopAppSection">
+      <div class="modal-section-title">Mac app</div>
+      <div class="modal-stat">
+        <span class="modal-stat-label">Version</span>
+        <span class="modal-stat-value" id="desktopVersion">–</span>
+      </div>
+      <div class="modal-stat">
+        <span class="modal-stat-label">Data folder</span>
+        <span class="modal-stat-value desktop-data-dir" id="desktopDataDir">–</span>
+      </div>
+      <div class="data-tools-row">
+        <button type="button" class="modal-save-btn" id="desktopShowFolderBtn">Show in Finder</button>
+        <button type="button" class="modal-save-btn" id="desktopChangeFolderBtn">Change folder…</button>
+      </div>
+      <button type="button" class="modal-save-btn" id="desktopCheckUpdatesBtn">Check for updates</button>
+      <div class="auth-status" id="desktopUpdateStatus" role="status"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">Backup</div>
+      <p class="auth-hint" id="backupHint" style="margin-bottom:12px">Export everything to a file, for safekeeping or to move it into the Mac app.</p>
+      <div class="data-tools-row">
+        <button type="button" class="modal-save-btn" id="exportBackupBtn">Export</button>
+        <button type="button" class="modal-save-btn" id="importBackupBtn">Import</button>
+      </div>
+      <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+      <div class="auth-status" id="backupStatus" role="status"></div>
+    </div>
+
     <button class="modal-save-btn" id="modalSave">Close</button>
   </div>
 </div>
@@ -2961,6 +3000,7 @@
 import { storeGet, storeSet, storeDelete, storeListKeys } from './js/optimisticStore.js';
 import { initAuth, wireProfileUpload, showAuthModal } from './js/auth.js';
 import { initLearn, loadLearn } from './js/learn.js';
+import { initDataTools } from './js/dataTools.js';
 
 // ── Constants ──
 let WAKE_HOUR  = 8;
@@ -5374,6 +5414,12 @@ async function boot() {
   } catch (err) {
     console.error('[dashboard] Auth init failed:', err);
     showAuthModal();
+  }
+
+  try {
+    initDataTools();
+  } catch (err) {
+    console.error('[dashboard] Data tools init failed:', err);
   }
 
   getStats();

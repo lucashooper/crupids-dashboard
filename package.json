@@ -6,13 +6,63 @@
     "dev": "vite",
     "build": "node scripts/generate-icons.mjs && vite build",
     "preview": "vite preview",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "app": "vite build && electron .",
+    "app:dist": "npm run build && electron-builder --mac --publish never"
   },
   "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "sharp": "^0.34.5",
     "vite": "^6.3.5"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.106.2"
+  },
+  "productName": "Crupids Dashboard",
+  "version": "1.0.0",
+  "description": "Crupids personal dashboard",
+  "author": "Lucas Hooper",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.lucashooper.crupids-dashboard",
+    "productName": "Crupids Dashboard",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Crupids-Dashboard-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Crupids Dashboard"
+    },
+    "publish": null
   }
 }

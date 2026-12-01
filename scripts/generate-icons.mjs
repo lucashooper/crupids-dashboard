@@ -20,3 +20,18 @@ for (const { name, size } of sizes) {
     .toFile(resolve(publicDir, name));
   console.log(`Wrote public/${name} (${size}×${size})`);
 }
+
+// Mac app icon: macOS icons sit inside a 1024 canvas with ~10% transparent margin.
+{
+  const size = 1024;
+  const inner = 824;
+  const art = await sharp(svg, { density: 2400 }).resize(inner, inner).png().toBuffer();
+  const buildDir = resolve(__dirname, '../build');
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(buildDir, { recursive: true });
+  await sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: art, left: (size - inner) / 2, top: (size - inner) / 2 }])
+    .png()
+    .toFile(resolve(buildDir, 'icon.png'));
+  console.log('Wrote build/icon.png (1024×1024)');
+}
