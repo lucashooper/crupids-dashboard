@@ -129,6 +129,17 @@ async function changeDataFolder() {
 // ---------- window ----------
 
 let mainWindow = null;
+let quitting = false;
+
+function showMainWindow() {
+  if (!mainWindow) return createWindow();
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+  if (process.platform === 'darwin') app.focus({ steal: true });
+}
+
+ipcMain.handle('app:focusWindow', () => showMainWindow());
 
 function createWindow() {
   const saved = readConfig().window || {};
@@ -148,6 +159,8 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: false,
       spellcheck: true,
+      // Keep habit reminders on time while the window is hidden.
+      backgroundThrottling: false,
     },
   });
   if (saved.maximized) mainWindow.maximize();
@@ -158,7 +171,14 @@ function createWindow() {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     writeConfig({ window: { ...mainWindow.getNormalBounds(), maximized: mainWindow.isMaximized() } });
   };
-  mainWindow.on('close', saveBounds);
+  mainWindow.on('close', (e) => {
+    saveBounds();
+    // On Mac, closing the window keeps the app running (so reminders still fire).
+    if (process.platform === 'darwin' && !quitting) {
+      e.preventDefault();
+      mainWindow.hide();
+    }
+  });
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
@@ -242,12 +262,7 @@ function buildMenu() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.focus();
-    }
-  });
+  app.on('second-instance', () => showMainWindow());
 
   app.whenReady().then(async () => {
     nativeTheme.themeSource = 'dark';
@@ -285,9 +300,11 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     startAutoUpdates();
 
-    app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createWindow();
-    });
+    app.on('activate', () => showMainWindow());
+  });
+
+  app.on('before-quit', () => {
+    quitting = true;
   });
 
   app.on('window-all-closed', () => {
