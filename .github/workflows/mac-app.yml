@@ -1,0 +1,72 @@
+name: Mac app
+
+# Builds the Mac app on a macOS runner and publishes it to GitHub Releases.
+# - Push to main: publishes "v<version from package.json>" if that release
+#   doesn't exist yet. The app's "Check for updates" picks it up from there.
+# - Push to any other branch: refreshes the "preview" pre-release (for testing;
+#   the in-app updater ignores pre-releases).
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'dashboard.html'
+      - 'index.html'
+      - 'js/**'
+      - 'public/**'
+      - 'electron/**'
+      - 'build/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - '.github/workflows/mac-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build Mac app
+        run: npm run app:dist
+
+      - name: Check the app is signed (ad-hoc) and list files
+        run: |
+          ls -la release
+          for app in release/mac*/*.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          FILES=$(ls release/*.dmg release/*.zip)
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            TAG="v${VERSION}"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              echo "Release $TAG already exists. Bump the version in package.json to publish an update."
+              exit 0
+            fi
+            gh release create "$TAG" $FILES --target "$GITHUB_SHA" --title "Crupids Dashboard $VERSION" --generate-notes
+          else
+            gh release delete preview --yes --cleanup-tag >/dev/null 2>&1 || true
+            gh release create preview $FILES --target "$GITHUB_SHA" --prerelease \
+              --title "Preview build (${GITHUB_REF_NAME})" \
+              --notes "Test build from branch ${GITHUB_REF_NAME} at ${GITHUB_SHA}. Not offered as an in-app update."
+          fi

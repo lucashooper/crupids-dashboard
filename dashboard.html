@@ -1492,6 +1492,9 @@
     padding: 28px 32px;
     max-width: 500px;
     width: 100%;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    color-scheme: dark;
     border: 1px solid rgba(255,255,255,0.15);
     box-shadow: 0 20px 60px rgba(0,0,0,0.6);
   }
@@ -1519,6 +1522,13 @@
   .modal-close:hover {
     background: rgba(255,255,255,0.08);
     color: var(--text-primary);
+  }
+  .data-tools-row { display: flex; gap: 8px; }
+  .data-tools-row .modal-save-btn { flex: 1; margin-top: 0; }
+  #desktopCheckUpdatesBtn { margin-top: 8px; }
+  .desktop-data-dir {
+    max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px;
   }
   .modal-section {
     margin-bottom: 20px;
@@ -1925,6 +1935,52 @@
     border-color: rgba(232,118,88,0.45);
     background: rgba(232,118,88,0.12);
   }
+  /* Habit time */
+  .gm-chip-time {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .gm-chip-time input[type="time"] {
+    background: transparent; border: none; outline: none; color: inherit;
+    font: inherit; font-family: var(--font-mono); color-scheme: dark; padding: 0; width: 92px;
+  }
+  .habit-time-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 999px; flex-shrink: 0;
+    background: rgba(120,170,255,0.10); border: 1px solid rgba(120,170,255,0.28);
+    color: #A9C6FF; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    cursor: pointer;
+  }
+  .habit-time-pill.is-due { background: rgba(232,118,88,0.14); border-color: rgba(232,118,88,0.45); color: var(--accent-warm); }
+  .gm-compose-input.is-missing { animation: gm-shake 0.35s; }
+  .gm-compose-input.is-missing::placeholder { color: var(--accent-warm); }
+  @keyframes gm-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  /* Today filter (To do / Done / All) */
+  .today-filter {
+    display: inline-flex; gap: 2px; padding: 3px; margin: 4px 0 12px;
+    border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+  }
+  .today-filter button {
+    border: none; background: transparent; color: var(--text-tertiary); cursor: pointer;
+    font: inherit; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 8px;
+  }
+  .today-filter button.is-active { background: rgba(255,255,255,0.09); color: var(--text-primary); }
+  .today-filter .today-filter-count { font-family: var(--font-mono); margin-left: 4px; opacity: 0.8; }
+  .goal-item.goal-leaving {
+    transition: opacity 0.45s ease, transform 0.45s ease, max-height 0.45s ease 0.25s, margin 0.45s ease 0.25s, padding 0.45s ease 0.25s;
+    opacity: 0 !important; transform: translateX(16px); margin-bottom: 0; padding-top: 0; padding-bottom: 0; overflow: hidden;
+  }
+  .today-filter-empty { color: var(--text-tertiary); font-size: 13px; text-align: center; padding: 18px 0; }
+
+  /* Small in-app text/time prompt (window.prompt isn't available in the Mac app) */
+  .text-prompt-input {
+    width: 100%; padding: 10px 12px; border-radius: 10px; margin: 6px 0 14px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text-primary); font: inherit; font-size: 15px; outline: none; color-scheme: dark;
+  }
+  .text-prompt-actions { display: flex; gap: 8px; }
+  .text-prompt-actions .modal-save-btn { flex: 1; margin-top: 0; }
+
   .list-section-divider {
     width: 100%;
     display: flex;
@@ -2557,9 +2613,159 @@
   .auth-modal--required .modal-close {
     display: none !important;
   }
+
+  /* ═════════ Glass theme (cleaner, softer outlines) ═════════ */
+  :root {
+    color-scheme: dark;
+    --border-subtle: rgba(255,255,255,0.055);
+    --border-glow: rgba(255,255,255,0.09);
+    --glass-fill: rgba(255,255,255,0.028);
+    --glass-fill-hover: rgba(255,255,255,0.045);
+    --glass-edge: rgba(255,255,255,0.055);
+    --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  html, body { background: #000; }
+  body::before {
+    background:
+      radial-gradient(ellipse 55% 38% at 50% 8%, rgba(46,204,150,0.11) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 85% 95%, rgba(46,204,150,0.035) 0%, transparent 70%);
+    filter: blur(30px);
+  }
+  body::after { display: none; }
+
+  /* Thin, dark scrollbars (no white bar) */
+  ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.08); border-radius: 999px;
+    border: 3px solid transparent; background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); background-clip: padding-box; border: 3px solid transparent; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+
+  /* Cards */
+  .card, .gm-card, .learn-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 100%);
+    border: 1px solid var(--glass-edge);
+    border-radius: 24px;
+    box-shadow: var(--glass-highlight), 0 20px 60px rgba(0,0,0,0.35);
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  }
+  .learn-card::before { opacity: 0.35; }
+  .gm-all-done {
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 0%, rgba(46,204,150,0.09) 0%, transparent 70%),
+      linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 100%);
+    border-color: rgba(46,204,150,0.14);
+    box-shadow: inset 0 1px 0 rgba(46,204,150,0.10), 0 20px 60px rgba(0,0,0,0.35), 0 0 40px rgba(46,204,150,0.05);
+  }
+
+  /* Day ring: soft glow behind the ring, like a glass orb */
+  .ring-container { position: relative; }
+  .ring-container::before {
+    content: ''; position: absolute; inset: 8%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(46,204,150,0.10) 0%, transparent 70%);
+    filter: blur(14px);
+  }
+  .ring-mode-btn { background: var(--glass-fill); border-color: var(--glass-edge); }
+  .ring-mode-btn:hover { background: var(--glass-fill-hover); }
+
+  /* Goal ticker */
+  .goal-ticker {
+    background: var(--glass-fill);
+    background-image: none;
+    border: 1px solid var(--glass-edge);
+    border-radius: 14px;
+    box-shadow: var(--glass-highlight);
+  }
+
+  /* Tabs */
+  .dash-tabs {
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    border-radius: 18px;
+    padding: 5px;
+  }
+  .dash-tab { border-radius: 13px; }
+  .dash-tab.is-active {
+    background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.05) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 4px 14px rgba(0,0,0,0.25);
+  }
+  .today-filter { background: var(--glass-fill); border-color: var(--glass-edge); border-radius: 12px; }
+
+  /* Rows */
+  .goal-item {
+    background: var(--glass-fill);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 16px;
+  }
+  .goal-item:hover { background: var(--glass-fill-hover); }
+  .goal-item.goal-done { background: rgba(46,204,150,0.025); }
+
+  /* Composer + chips + inputs */
+  .gm-compose-box {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--glass-edge);
+    border-radius: 18px;
+  }
+  .gm-chip {
+    background: var(--glass-fill);
+    border-color: var(--glass-edge);
+    border-radius: 999px;
+  }
+  .gm-chip:hover { background: var(--glass-fill-hover); }
+  .gm-compose-submit { box-shadow: 0 6px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.6); }
+  .habit-step-input, .reflection-bullet-input, .learn-input, .learn-textarea, .text-prompt-input, .modal-input, .auth-input {
+    background: rgba(255,255,255,0.025);
+    border-color: var(--glass-edge);
+  }
+  .habit-streak-pill.is-cold, .gm-streak { background: var(--glass-fill); border-color: var(--glass-edge); }
+
+  /* Modals: glass sheet + stat tiles */
+  .modal-overlay { background: rgba(0,0,0,0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .modal {
+    background: linear-gradient(180deg, rgba(22,22,24,0.92) 0%, rgba(12,12,13,0.94) 100%);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 26px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 80px rgba(0,0,0,0.6);
+  }
+  .modal-stat {
+    background: var(--glass-fill);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 14px;
+  }
+  .modal .modal-save-btn {
+    background: var(--glass-fill-hover);
+    color: var(--text-primary);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    font-weight: 600;
+  }
+  .modal .modal-save-btn:hover { background: rgba(255,255,255,0.08); filter: none; }
+  .modal #modalSave, .modal #textPromptOk, .modal #dayTimerApply, .modal #authPrimaryBtn {
+    background: linear-gradient(180deg, #FFFFFF 0%, #E8E5DD 100%);
+    color: #0A0A0B; border: none; font-weight: 700;
+  }
+  .ctx-menu, .gm-popover {
+    background: rgba(20,20,22,0.92) !important;
+    border: 1px solid rgba(255,255,255,0.07) !important;
+    border-radius: 14px !important;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5) !important;
+  }
+
+  /* Mac app: hidden title bar, keep content clear of the window buttons */
+  html.is-desktop body { padding-top: 52px; }
+  html.is-desktop .desktop-drag-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 900;
+    -webkit-app-region: drag;
+  }
+  html.is-desktop #profilePicWrap { position: relative; z-index: 901; -webkit-app-region: no-drag; }
 </style>
 </head>
 <body>
+<script>if (window.crupidsDesktop) { document.documentElement.classList.add('is-desktop'); document.write('<div class="desktop-drag-bar"></div>'); }</script>
 <!-- Profile Section -->
 <div class="profile-section">
   <div class="profile-pic-wrap" id="profilePicWrap" title="Open settings">
@@ -2663,6 +2869,11 @@
         </div>
       </div>
       <div class="gm-bar" id="gmBar"></div>
+      <div class="today-filter" id="todayFilter" role="tablist" aria-label="Show tasks">
+        <button type="button" data-filter="todo" role="tab">To do<span class="today-filter-count" id="todayFilterTodoCount"></span></button>
+        <button type="button" data-filter="done" role="tab">Done<span class="today-filter-count" id="todayFilterDoneCount"></span></button>
+        <button type="button" data-filter="all" role="tab">All</button>
+      </div>
       <div id="emptyState" class="empty-state">No tasks or daily habits yet — add one below (toggle 🔁 Daily habit for routines).</div>
       <ul id="goalList" class="goal-list"></ul>
       <button class="gm-push-btn hidden" id="gmPushBtn">Push remaining to tomorrow →</button>
@@ -2676,6 +2887,7 @@
           <div class="gm-compose-footer">
             <div class="gm-compose-chips" id="todayComposeChips">
               <button type="button" class="gm-chip gm-chip-habit" id="todayHabitChip" title="Repeats daily with streak tracking">🔁 Daily habit</button>
+              <label class="gm-chip gm-chip-time hidden" id="todayHabitTimeChip" title="Optional: a time each day, with a reminder">⏰ <input type="time" id="todayHabitTime" aria-label="Habit time" /></label>
               <button type="button" class="gm-chip gm-chip-flag" id="todayPriorityChip" title="Priority">🟠 Priority</button>
               <button type="button" class="gm-chip gm-chip-cal" id="todayDueChip" title="Due date">📅 Due date</button>
             </div>
@@ -2699,6 +2911,7 @@
       </div>
       <div id="tomorrowEmptyState" class="empty-state">Nothing planned for tomorrow yet.</div>
       <ul id="tomorrowList" class="goal-list"></ul>
+      <button class="gm-push-btn hidden" id="gmPullBtn">← Move all to today</button>
       <div class="gm-compose" id="tomorrowCompose">
         <div class="gm-compose-box">
           <input type="text" class="gm-compose-input" id="tomorrowInput" placeholder="Add a new task…" autocomplete="off" />
@@ -2921,7 +3134,51 @@
       </div>
     </div>
 
+    <div class="modal-section hidden" id="desktopAppSection">
+      <div class="modal-section-title">Mac app</div>
+      <div class="modal-stat">
+        <span class="modal-stat-label">Version</span>
+        <span class="modal-stat-value" id="desktopVersion">–</span>
+      </div>
+      <div class="modal-stat">
+        <span class="modal-stat-label">Data folder</span>
+        <span class="modal-stat-value desktop-data-dir" id="desktopDataDir">–</span>
+      </div>
+      <div class="data-tools-row">
+        <button type="button" class="modal-save-btn" id="desktopShowFolderBtn">Show in Finder</button>
+        <button type="button" class="modal-save-btn" id="desktopChangeFolderBtn">Change folder…</button>
+      </div>
+      <button type="button" class="modal-save-btn" id="desktopCheckUpdatesBtn">Check for updates</button>
+      <div class="auth-status" id="desktopUpdateStatus" role="status"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">Backup</div>
+      <p class="auth-hint" id="backupHint" style="margin-bottom:12px">Export everything to a file, for safekeeping or to move it into the Mac app.</p>
+      <div class="data-tools-row">
+        <button type="button" class="modal-save-btn" id="exportBackupBtn">Export</button>
+        <button type="button" class="modal-save-btn" id="importBackupBtn">Import</button>
+      </div>
+      <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+      <div class="auth-status" id="backupStatus" role="status"></div>
+    </div>
+
     <button class="modal-save-btn" id="modalSave">Close</button>
+  </div>
+</div>
+
+<!-- Small text / time prompt -->
+<div class="modal-overlay hidden" id="textPromptModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <div class="modal-title" id="textPromptTitle">Edit</div>
+      <button type="button" class="modal-close" id="textPromptClose" aria-label="Close">×</button>
+    </div>
+    <input class="text-prompt-input" id="textPromptInput" autocomplete="off" />
+    <div class="text-prompt-actions">
+      <button type="button" class="modal-save-btn" id="textPromptClear">Clear</button>
+      <button type="button" class="modal-save-btn" id="textPromptOk">Save</button>
+    </div>
   </div>
 </div>
 
@@ -2958,9 +3215,10 @@
 </div>
 
 <script type="module">
-import { storeGet, storeSet, storeDelete, storeListKeys } from './js/optimisticStore.js';
+import { storeGet, storeSet, storeSetLocal, storeDelete, storeListKeys } from './js/optimisticStore.js';
 import { initAuth, wireProfileUpload, showAuthModal } from './js/auth.js';
 import { initLearn, loadLearn } from './js/learn.js';
+import { initDataTools } from './js/dataTools.js';
 
 // ── Constants ──
 let WAKE_HOUR  = 8;
@@ -3144,7 +3402,7 @@ function fmtClockFromDate(d) {
 function getDateStringOffset(days) {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return localDateString(d);
 }
 function resolveDuePreset(preset) {
   if (preset === 'today') return getActiveDateString();
@@ -3331,21 +3589,23 @@ document.getElementById('dayRingWrap').addEventListener('click', (e) => {
 });
 
 // ── Date helpers ──
+// YYYY-MM-DD in the user's local timezone (toISOString() is UTC and shifts the day).
+function localDateString(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+// The "day" runs 6 AM → 6 AM, so before 6 AM still counts as the previous day.
 function getActiveDateString() {
-  const now = new Date();
-  if (now.getHours() < 6) {
-    const d = new Date(now); d.setDate(d.getDate() - 1);
-    return d.toISOString().slice(0,10);
-  }
-  return now.toISOString().slice(0,10);
+  const d = new Date();
+  if (d.getHours() < 6) d.setDate(d.getDate() - 1);
+  return localDateString(d);
 }
 function getTomorrowDateString() {
-  const now = new Date();
-  if (now.getHours() < 6) {
-    return now.toISOString().slice(0,10);
-  }
-  const d = new Date(now); d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0,10);
+  const d = new Date();
+  if (d.getHours() >= 6) d.setDate(d.getDate() + 1);
+  return localDateString(d);
 }
 function formatDate(ds) {
   const [y,m,d] = ds.split('-').map(Number);
@@ -3358,24 +3618,85 @@ function formatDate(ds) {
 initLearn({ getActiveDateString, formatDate });
 
 // ── Rollover ──
+const GOALS_BACKUP_KEY = 'goals_backup_v1';
+const GOALS_BACKUP_KEEP = 30;
+
+// Keep a copy of every day list before rollover deletes it, so nothing is ever unrecoverable.
+function backupGoalList(key, goals) {
+  if (!goals || goals.length === 0) return;
+  const backup = storeGet(GOALS_BACKUP_KEY) || {};
+  backup[key] = goals;
+  const keys = Object.keys(backup).sort();
+  keys.slice(0, Math.max(0, keys.length - GOALS_BACKUP_KEEP)).forEach(k => delete backup[k]);
+  storeSet(GOALS_BACKUP_KEY, backup);
+}
+
+function carryOverGoal(g) {
+  const copy = { ...g, done: false };
+  delete copy.doneAt;
+  delete copy.queued;
+  return copy;
+}
+
 function runRollover() {
   const activeKey = 'goals:' + getActiveDateString();
-  const keys = storeListKeys('goals:').filter(k => k < activeKey).sort();
+  const tomorrowKey = 'goals:' + getTomorrowDateString();
+  const allKeys = storeListKeys('goals:');
+
+  // Past days: unfinished tasks carry into today.
+  const pastKeys = allKeys.filter(k => k < activeKey).sort();
   const todayGoals = storeGet(activeKey) || [];
   const todayTexts = new Set(todayGoals.map(g => g.text));
-  let changed = false;
-  keys.forEach(k => {
+  pastKeys.forEach(k => {
     const goals = storeGet(k) || [];
+    backupGoalList(k, goals);
     goals.filter(g => !g.done).forEach(g => {
       if (!todayTexts.has(g.text)) {
-        todayGoals.push({ text: g.text, done: false });
+        todayGoals.push(carryOverGoal(g));
         todayTexts.add(g.text);
-        changed = true;
       }
     });
     storeDelete(k);
   });
-  if (changed || keys.length > 0) storeSet(activeKey, todayGoals);
+  if (pastKeys.length > 0) storeSet(activeKey, todayGoals);
+
+  // Lists saved further ahead than tomorrow (e.g. by the old UTC date bug) are never shown — fold them into tomorrow.
+  const futureKeys = allKeys.filter(k => k > tomorrowKey).sort();
+  if (futureKeys.length > 0) {
+    const tomorrowGoals = storeGet(tomorrowKey) || [];
+    const tomorrowTexts = new Set(tomorrowGoals.map(g => g.text));
+    futureKeys.forEach(k => {
+      const goals = storeGet(k) || [];
+      backupGoalList(k, goals);
+      goals.forEach(g => {
+        if (!tomorrowTexts.has(g.text)) {
+          tomorrowGoals.push(carryOverGoal(g));
+          tomorrowTexts.add(g.text);
+        }
+      });
+      storeDelete(k);
+    });
+    storeSet(tomorrowKey, tomorrowGoals);
+  }
+}
+
+// Re-run rollover if the app stays open past the 6 AM day boundary.
+let lastSeenActiveDate = null;
+function checkDayChange() {
+  const active = getActiveDateString();
+  if (lastSeenActiveDate && active !== lastSeenActiveDate) {
+    runRollover();
+    runStreakCheck();
+    // New day: forget yesterday's awake window so the ring offers a fresh start.
+    dayStarted = false;
+    dayStartTime = null;
+    dayEndTime = null;
+    loadDayState();
+    if (typeof updateRingHoursDisplay === 'function') updateRingHoursDisplay();
+    if (typeof window.updateRing === 'function') window.updateRing();
+    refreshAllViews();
+  }
+  lastSeenActiveDate = active;
 }
 
 // ── Streak ──
@@ -3458,6 +3779,7 @@ function renderTomorrowCount() {
   const goals = storeGet(key) || [];
   const el = document.getElementById('gmTomorrowCount');
   el.textContent = goals.length === 1 ? '1 planned' : `${goals.length} planned`;
+  document.getElementById('gmPullBtn').classList.toggle('hidden', goals.length === 0);
   document.getElementById('tomorrowLabel').textContent = `Plan tomorrow — ${formatDate(getTomorrowDateString())}`;
 }
 
@@ -3467,6 +3789,49 @@ function closePopover() {
   if (openPopover) { openPopover.remove(); openPopover = null; }
 }
 document.addEventListener('click', closePopover);
+
+// In-app replacement for window.prompt (which the Mac app doesn't support).
+// Resolves with the entered string, '' when cleared, or null when cancelled.
+function askText({ title, value = '', type = 'text', placeholder = '' }) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('textPromptModal');
+    const input = document.getElementById('textPromptInput');
+    document.getElementById('textPromptTitle').textContent = title;
+    input.type = type;
+    input.placeholder = placeholder;
+    input.value = value || '';
+    modal.classList.remove('hidden');
+    setTimeout(() => input.focus(), 30);
+    const done = (result) => {
+      modal.classList.add('hidden');
+      cleanup();
+      resolve(result);
+    };
+    const onOk = () => done(input.value.trim());
+    const onClear = () => done('');
+    const onCancel = () => done(null);
+    const onKey = (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); onOk(); }
+      if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
+    };
+    const onBackdrop = (e) => { if (e.target === modal) onCancel(); };
+    const okBtn = document.getElementById('textPromptOk');
+    const clearBtn = document.getElementById('textPromptClear');
+    const closeBtn = document.getElementById('textPromptClose');
+    okBtn.addEventListener('click', onOk);
+    clearBtn.addEventListener('click', onClear);
+    closeBtn.addEventListener('click', onCancel);
+    input.addEventListener('keydown', onKey);
+    modal.addEventListener('click', onBackdrop);
+    function cleanup() {
+      okBtn.removeEventListener('click', onOk);
+      clearBtn.removeEventListener('click', onClear);
+      closeBtn.removeEventListener('click', onCancel);
+      input.removeEventListener('keydown', onKey);
+      modal.removeEventListener('click', onBackdrop);
+    }
+  });
+}
 
 function showPopover(anchor, items, onPick) {
   closePopover();
@@ -3737,8 +4102,9 @@ function showRowActionMenu(anchor, sections) {
       custom.addEventListener('click', (e) => {
         e.stopPropagation();
         closeRowMenu();
-        const val = prompt('Paste an emoji (leave empty to remove):', section.currentEmoji || '');
-        if (val !== null) section.onEmojiPick(val.trim() || null);
+        askText({ title: 'Custom emoji', value: section.currentEmoji || '', placeholder: 'Paste an emoji' }).then((val) => {
+          if (val !== null) section.onEmojiPick(val || null);
+        });
       });
       menu.appendChild(custom);
     }
@@ -3923,9 +4289,13 @@ function buildGoalRow(g, idx, goals, key, listKind) {
       delete data[idx].doneAt;
     }
     storeSet(key, data);
-    const rld = listKind === 'today' ? loadToday : loadTomorrow;
-    rld();
-    if (listKind === 'today') { runStreakCheck(); renderStreak(); }
+    if (listKind === 'today') {
+      runStreakCheck();
+      renderStreak();
+      afterRowToggle(li, cb.checked, loadToday);
+    } else {
+      loadTomorrow();
+    }
   });
 
   wireDragReorder(li, idx, key, reload);
@@ -4077,7 +4447,7 @@ function initCrossListDrag() {
     item.done = false;
     delete item.doneAt;
     delete item.queued;
-    if (!toGoals.some(g => g.text === item.text)) toGoals.push(item);
+    toGoals.push(item);
     storeSet(fromKey, fromGoals);
     storeSet(toKey, toGoals);
     loadToday();
@@ -4175,9 +4545,25 @@ function loadToday() {
   const habits = getHabits();
   const listEl  = document.getElementById('goalList');
   const emptyEl = document.getElementById('emptyState');
+  const filterEl = document.getElementById('todayFilter');
+  const filter = getTodayFilter();
 
   listEl.innerHTML = '';
   listEl._expanded = listEl._expanded || false;
+
+  // Keep each task's position in the saved list so edits hit the right item.
+  const indexed = goals.map((g, i) => ({ g, i }));
+  const doneTasks = indexed.filter(x => x.g.done).length;
+  const doneHabits = habits.filter(h => habitDoneToday(h)).length;
+  const totalDone = doneTasks + doneHabits;
+  const totalTodo = goals.length + habits.length - totalDone;
+
+  if (filterEl) {
+    filterEl.classList.toggle('hidden', goals.length + habits.length === 0);
+    filterEl.querySelectorAll('button').forEach(b => b.classList.toggle('is-active', b.dataset.filter === filter));
+    document.getElementById('todayFilterTodoCount').textContent = totalTodo ? String(totalTodo) : '';
+    document.getElementById('todayFilterDoneCount').textContent = totalDone ? String(totalDone) : '';
+  }
 
   if (goals.length === 0 && habits.length === 0) {
     emptyEl.style.display = '';
@@ -4186,12 +4572,26 @@ function loadToday() {
   }
   emptyEl.style.display = 'none';
 
+  const keep = (isDone) => filter === 'all' || (filter === 'done' ? isDone : !isDone);
+  const shownGoals = indexed.filter(x => keep(!!x.g.done));
+  const shownHabits = sortHabitsByTime(habits).filter(h => keep(habitDoneToday(h)));
+
+  if (shownGoals.length === 0 && shownHabits.length === 0) {
+    const msg = document.createElement('li');
+    msg.className = 'today-filter-empty';
+    msg.setAttribute('role', 'presentation');
+    msg.textContent = filter === 'done'
+      ? 'Nothing finished yet today.'
+      : 'All done for today 🎉 Finished items are under Done.';
+    listEl.appendChild(msg);
+  }
+
   const LIMIT = 5;
   const expanded = listEl._expanded;
-  const visibleGoals = expanded ? goals : goals.slice(0, LIMIT);
-  const hiddenGoals = goals.length - visibleGoals.length;
+  const visibleGoals = expanded ? shownGoals : shownGoals.slice(0, LIMIT);
+  const hiddenGoals = shownGoals.length - visibleGoals.length;
 
-  visibleGoals.forEach((g, i) => {
+  visibleGoals.forEach(({ g, i }) => {
     listEl.appendChild(buildGoalRow(g, i, goals, key, 'today'));
   });
 
@@ -4204,7 +4604,7 @@ function loadToday() {
       loadToday();
     });
     listEl.appendChild(toggle);
-  } else if (expanded && goals.length > LIMIT) {
+  } else if (expanded && shownGoals.length > LIMIT) {
     const toggle = document.createElement('button');
     toggle.className = 'show-more-toggle';
     toggle.textContent = 'Show fewer tasks ▴';
@@ -4215,7 +4615,7 @@ function loadToday() {
     listEl.appendChild(toggle);
   }
 
-  if (habits.length > 0 && goals.length > 0) {
+  if (shownHabits.length > 0 && shownGoals.length > 0) {
     const div = document.createElement('li');
     div.className = 'list-section-divider';
     div.setAttribute('role', 'presentation');
@@ -4223,7 +4623,8 @@ function loadToday() {
     listEl.appendChild(div);
   }
 
-  habits.forEach(h => listEl.appendChild(buildHabitRow(h)));
+  shownHabits.forEach(h => listEl.appendChild(buildHabitRow(h)));
+  // Persist recomputed streaks (buildHabitRow updates them on the objects).
   saveHabits(habits);
   renderTodayHeader();
 }
@@ -4320,15 +4721,19 @@ function setTodayHabitComposeMode(on) {
   priChip?.classList.toggle('hidden', on);
   dueChip?.classList.toggle('hidden', on);
   stepsBuilder?.classList.toggle('hidden', !on);
+  document.getElementById('todayHabitTimeChip')?.classList.toggle('hidden', !on);
 
   if (on) {
-    goalInput.placeholder = 'Habit name (e.g. Morning routine)…';
+    goalInput.placeholder = 'Habit name (e.g. Learn Spanish)…';
     if (addBtn) addBtn.textContent = 'Add habit';
-    if (!document.querySelector('#todayHabitStepsList .habit-step-input')) initHabitStepsBuilder();
+    // Steps are optional; the name goes in the main field above.
+    goalInput.focus();
   } else {
     goalInput.placeholder = 'Add a new task…';
     if (addBtn) addBtn.textContent = 'Add task';
     clearHabitStepsBuilder();
+    const t = document.getElementById('todayHabitTime');
+    if (t) t.value = '';
   }
 }
 
@@ -4407,27 +4812,49 @@ function makeAddHandlers(inputId, addBtnId, keyFn, reloadFn, composeWhich) {
     });
   }
 
+  function flagMissingName() {
+    input.classList.remove('is-missing');
+    void input.offsetWidth;
+    input.classList.add('is-missing');
+    input.focus();
+    setTimeout(() => input.classList.remove('is-missing'), 1200);
+  }
+
   function doAdd() {
-    const text = input.value.trim();
-    if (!text) return;
+    let text = input.value.trim();
 
     if (composeWhich === 'today' && draft.isHabit) {
+      let steps = collectHabitStepsFromBuilder();
+      // Typed the name into the only step box? Use it as the habit name.
+      if (!text && steps.length === 1) {
+        text = steps[0].text;
+        steps = [];
+      }
+      if (!text) { flagMissingName(); return; }
+      const timeVal = document.getElementById('todayHabitTime')?.value || '';
       const habits = getHabits();
-      habits.push({
+      const newHabit = {
         id: 'h_' + Date.now(),
         text,
-        subtasks: collectHabitStepsFromBuilder(),
+        subtasks: steps,
         subtaskLog: {},
         history: {},
         streak: 0,
         bestStreak: 0,
-      });
+      };
+      if (timeVal) {
+        newHabit.time = timeVal;
+        ensureReminderPermission();
+      }
+      habits.push(newHabit);
       saveHabits(habits);
       input.value = '';
       resetDraftUi();
       reloadFn();
       return;
     }
+
+    if (!text) { flagMissingName(); return; }
 
     const key = keyFn();
     const goals = storeGet(key) || [];
@@ -4453,13 +4880,33 @@ document.getElementById('gmPushBtn').addEventListener('click', () => {
   const pending = todayGoals.filter(g => !g.done);
   pending.forEach(g => {
     if (!tomorrowTexts.has(g.text)) {
-      tomorrowGoals.push({ text: g.text, done: false });
+      tomorrowGoals.push(carryOverGoal(g));
       tomorrowTexts.add(g.text);
     }
   });
   const kept = todayGoals.filter(g => g.done);
   storeSet(todayKey, kept);
   storeSet(tomorrowKey, tomorrowGoals);
+  loadToday();
+  loadTomorrow();
+});
+
+// Move everything planned for tomorrow into today
+document.getElementById('gmPullBtn').addEventListener('click', () => {
+  const todayKey    = 'goals:' + getActiveDateString();
+  const tomorrowKey = 'goals:' + getTomorrowDateString();
+  const todayGoals    = storeGet(todayKey)    || [];
+  const tomorrowGoals = storeGet(tomorrowKey) || [];
+  if (tomorrowGoals.length === 0) return;
+  const todayTexts = new Set(todayGoals.map(g => g.text));
+  tomorrowGoals.forEach(g => {
+    if (!todayTexts.has(g.text)) {
+      todayGoals.push(carryOverGoal(g));
+      todayTexts.add(g.text);
+    }
+  });
+  storeSet(todayKey, todayGoals);
+  storeSet(tomorrowKey, []);
   loadToday();
   loadTomorrow();
 });
@@ -4615,11 +5062,118 @@ function getHabits() {
 function saveHabits(habits) {
   storeSet('habits_v1', habits);
 }
+
+// ── Habit times + reminders ──
+function habitTimeMinutes(t) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(t || '');
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+function formatHabitTime(t) {
+  const mins = habitTimeMinutes(t);
+  if (mins === null) return '';
+  let h = Math.floor(mins / 60);
+  const m = String(mins % 60).padStart(2, '0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return m === '00' ? `${h} ${ampm}` : `${h}:${m} ${ampm}`;
+}
+function sortHabitsByTime(habits) {
+  return habits
+    .map((h, i) => ({ h, i }))
+    .sort((a, b) => {
+      const ta = habitTimeMinutes(a.h.time);
+      const tb = habitTimeMinutes(b.h.time);
+      if (ta === null && tb === null) return a.i - b.i;
+      if (ta === null) return 1;
+      if (tb === null) return -1;
+      return ta - tb;
+    })
+    .map((x) => x.h);
+}
+async function editHabitTime(habitId) {
+  const habit = getHabits().find(x => x.id === habitId);
+  if (!habit) return;
+  const val = await askText({ title: 'Time each day', value: habit.time || '', type: 'time' });
+  if (val === null) return;
+  const habits = getHabits();
+  const h = habits.find(x => x.id === habitId);
+  if (!h) return;
+  if (val) { h.time = val; ensureReminderPermission(); }
+  else delete h.time;
+  saveHabits(habits);
+  loadToday();
+}
+function ensureReminderPermission() {
+  try {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  } catch { /* ignore */ }
+}
+function checkHabitReminders() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const today = localDateString(now);
+  let sent = storeGet('habit_reminders_sent');
+  if (!sent || sent.date !== today) sent = { date: today, ids: [] };
+  let changed = false;
+  getHabits().forEach((h) => {
+    const mins = habitTimeMinutes(h.time);
+    if (mins === null || sent.ids.includes(h.id) || habitDoneToday(h)) return;
+    // Fire at the time, or within 3 hours after (e.g. if the Mac was asleep).
+    if (nowMins < mins || nowMins - mins > 180) return;
+    sent.ids.push(h.id);
+    changed = true;
+    try {
+      const n = new Notification(`${h.emoji ? h.emoji + ' ' : ''}${h.text}`, {
+        body: `It's ${formatHabitTime(h.time)}, time for your daily habit.`,
+        tag: 'habit-' + h.id,
+      });
+      n.onclick = () => {
+        if (window.crupidsDesktop?.focusWindow) window.crupidsDesktop.focusWindow();
+        else window.focus();
+      };
+    } catch (err) {
+      console.warn('[reminders] notification failed', err);
+    }
+  });
+  if (changed) {
+    storeSetLocal('habit_reminders_sent', sent);
+    loadToday();
+  }
+}
+setInterval(checkHabitReminders, 30 * 1000);
+
+// ── Today filter: To do / Done / All ──
+function getTodayFilter() {
+  const f = storeGet('today_filter');
+  return f === 'done' || f === 'all' ? f : 'todo';
+}
+function setTodayFilter(f) {
+  storeSetLocal('today_filter', f);
+  loadToday();
+}
+document.querySelectorAll('#todayFilter button').forEach((btn) => {
+  btn.addEventListener('click', () => setTodayFilter(btn.dataset.filter));
+});
+/** Fade a just-completed row out of the To do view before re-rendering. */
+function afterRowToggle(li, checked, rerender) {
+  if (checked && getTodayFilter() === 'todo' && li) {
+    li.style.maxHeight = li.offsetHeight + 'px';
+    void li.offsetHeight;
+    li.classList.add('goal-leaving');
+    requestAnimationFrame(() => { li.style.maxHeight = '0px'; });
+    setTimeout(rerender, 650);
+  } else {
+    rerender();
+  }
+}
 function prevDateString(ds) {
   const [y, m, d] = ds.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
   dt.setDate(dt.getDate() - 1);
-  return dt.toISOString().slice(0, 10);
+  return localDateString(dt);
 }
 function computeHabitStreak(history, throughDate) {
   let streak = 0;
@@ -4679,6 +5233,7 @@ function habitRowMenuSections(habit, textEl, extraEl) {
     {
       items: [
         { icon: '✎', label: 'Rename', action: () => { textEl.click(); }},
+        { icon: '⏰', label: habit.time ? `Change time (${formatHabitTime(habit.time)})` : 'Set a time', action: () => editHabitTime(habit.id) },
         { icon: '➕', label: 'Add step', action: () => beginInlineHabitStep(habit.id, extraEl) },
       ],
     },
@@ -4746,6 +5301,18 @@ function buildHabitRow(habit) {
   makeInlineEdit(textEl, null, null, loadToday, { isHabit: true, habitId: habit.id });
   main.appendChild(textEl);
   placeEmojiAfterTitle(main, textEl, habit.emoji);
+
+  if (habit.time) {
+    const timePill = document.createElement('span');
+    const mins = habitTimeMinutes(habit.time);
+    const now = new Date();
+    const due = !habitDoneToday(habit) && mins !== null && now.getHours() * 60 + now.getMinutes() >= mins;
+    timePill.className = 'habit-time-pill' + (due ? ' is-due' : '');
+    timePill.textContent = '⏰ ' + formatHabitTime(habit.time);
+    timePill.title = due ? 'Due now. Click to change the time' : 'Every day. Click to change the time';
+    timePill.addEventListener('click', (e) => { e.stopPropagation(); editHabitTime(habit.id); });
+    main.appendChild(timePill);
+  }
 
   const prog = subtaskProgress(habit, today);
   if (prog) {
@@ -4819,7 +5386,7 @@ function buildHabitRow(habit) {
         h.streak = computeHabitStreak(h.history || {}, today);
         if (h.streak > (h.bestStreak || 0)) h.bestStreak = h.streak;
         saveHabits(habits);
-        loadToday();
+        afterRowToggle(li, habitDoneToday(h), loadToday);
       });
 
       subUl.appendChild(subLi);
@@ -4840,7 +5407,7 @@ function buildHabitRow(habit) {
     if (!h) return;
     setHabitDoneForToday(h, cb.checked, today);
     saveHabits(habits);
-    loadToday();
+    afterRowToggle(li, cb.checked, loadToday);
   });
 
   li.addEventListener('contextmenu', (e) => {
@@ -5110,8 +5677,11 @@ function scheduleReflectionDraftSave() {
   if (reflectionDraftTimer) clearTimeout(reflectionDraftTimer);
   reflectionDraftTimer = setTimeout(() => {
     const date = reflectionViewDate || getActiveDateString();
+    reflectionDraftTimer = null;
     const existing = getReflection(date);
     const draft = collectReflectionForm();
+    // Never let an empty form (e.g. after switching views) wipe a saved reflection.
+    if (!reflectionHasContent(draft) && reflectionHasContent(existing)) return;
     saveReflection(date, {
       ...draft,
       completedAt: existing.completedAt,
@@ -5124,6 +5694,10 @@ function scheduleReflectionDraftSave() {
 }
 
 function commitReflectionSave() {
+  if (reflectionDraftTimer) {
+    clearTimeout(reflectionDraftTimer);
+    reflectionDraftTimer = null;
+  }
   const date = reflectionViewDate || getActiveDateString();
   const form = collectReflectionForm();
   if (!reflectionHasContent(form)) {
@@ -5376,12 +5950,21 @@ async function boot() {
     showAuthModal();
   }
 
+  try {
+    initDataTools();
+  } catch (err) {
+    console.error('[dashboard] Data tools init failed:', err);
+  }
+
   getStats();
   initScheduleTimePickers();
   loadSettings();
   setSchedulePicker('wake', WAKE_HOUR);
   setSchedulePicker('sleep', SLEEP_HOUR);
   loadDayState();
+  // The ring first draws before the saved day state is read; redraw it now.
+  if (typeof updateRingHoursDisplay === 'function') updateRingHoursDisplay();
+  if (typeof window.updateRing === 'function') window.updateRing();
   initCrossListDrag();
   runRollover();
   runStreakCheck();
@@ -5391,6 +5974,12 @@ async function boot() {
   reflectionViewDate = getActiveDateString();
   if (typeof loadReflection === 'function') loadReflection();
   if (typeof loadLearn === 'function') loadLearn();
+  checkHabitReminders();
+  checkDayChange();
+  setInterval(checkDayChange, 60 * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkDayChange();
+  });
 }
 
 boot();

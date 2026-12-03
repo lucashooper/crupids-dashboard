@@ -1,5 +1,32 @@
 # Lucas's Dashboard
 
+## Mac app
+
+A native Mac version lives in `electron/`. It works exactly like the website, but keeps all data on your Mac
+as plain JSON files in a folder (default `~/Crupids Dashboard`), like an Obsidian vault. No account, no Supabase.
+
+- **Download:** latest `.dmg` from [Releases](https://github.com/lucashooper/crupids-dashboard/releases/latest)
+  (`arm64` for Apple Silicon, `x64` for Intel). Open it and drag the app into Applications.
+- **First launch:** the app isn't signed with an Apple Developer ID yet, so macOS blocks it once. Open
+  System Settings → Privacy & Security, scroll down and click **Open Anyway**.
+- **Your data:** Settings → Mac app → *Show in Finder* / *Change folder…*. One file per day of tasks
+  (`goals/2026-12-01.json`), per reflection, plus `habits_v1.json`, `learning_log_v1.json` and settings.
+  Edit files while the app is closed, or press ⌘R to re-read the folder.
+- **Moving data from the website:** on the website open Settings → Backup → Export, then in the app
+  Settings → Backup → Import.
+- **Updates:** the app checks GitHub Releases on launch and every 6 hours, and *Crupids Dashboard → Check for Updates…*
+  does it on demand. It downloads the new version, swaps it in place and restarts. Data is untouched.
+
+### Shipping a new version
+
+1. Bump `"version"` in `package.json` (e.g. `1.0.0` → `1.0.1`).
+2. Merge to `main`. The **Mac app** GitHub Action builds on macOS and publishes release `v1.0.1`.
+3. Every installed app offers the update.
+
+Pushes to other branches publish a `preview` pre-release for testing (not offered as an update).
+
+Run locally: `npm run app` (dev window) or `npm run app:dist` (builds `.dmg`/`.zip` into `release/`, macOS only).
+
 A beautiful, customizable personal productivity dashboard with goal tracking, time management, and streak tracking.
 
 ## Features
