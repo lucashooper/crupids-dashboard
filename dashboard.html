@@ -2699,6 +2699,7 @@
       </div>
       <div id="tomorrowEmptyState" class="empty-state">Nothing planned for tomorrow yet.</div>
       <ul id="tomorrowList" class="goal-list"></ul>
+      <button class="gm-push-btn hidden" id="gmPullBtn">← Move all to today</button>
       <div class="gm-compose" id="tomorrowCompose">
         <div class="gm-compose-box">
           <input type="text" class="gm-compose-input" id="tomorrowInput" placeholder="Add a new task…" autocomplete="off" />
@@ -3144,7 +3145,7 @@ function fmtClockFromDate(d) {
 function getDateStringOffset(days) {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return localDateString(d);
 }
 function resolveDuePreset(preset) {
   if (preset === 'today') return getActiveDateString();
@@ -3331,21 +3332,23 @@ document.getElementById('dayRingWrap').addEventListener('click', (e) => {
 });
 
 // ── Date helpers ──
+// YYYY-MM-DD in the user's local timezone (toISOString() is UTC and shifts the day).
+function localDateString(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+// The "day" runs 6 AM → 6 AM, so before 6 AM still counts as the previous day.
 function getActiveDateString() {
-  const now = new Date();
-  if (now.getHours() < 6) {
-    const d = new Date(now); d.setDate(d.getDate() - 1);
-    return d.toISOString().slice(0,10);
-  }
-  return now.toISOString().slice(0,10);
+  const d = new Date();
+  if (d.getHours() < 6) d.setDate(d.getDate() - 1);
+  return localDateString(d);
 }
 function getTomorrowDateString() {
-  const now = new Date();
-  if (now.getHours() < 6) {
-    return now.toISOString().slice(0,10);
-  }
-  const d = new Date(now); d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0,10);
+  const d = new Date();
+  if (d.getHours() >= 6) d.setDate(d.getDate() + 1);
+  return localDateString(d);
 }
 function formatDate(ds) {
   const [y,m,d] = ds.split('-').map(Number);
@@ -3358,24 +3361,78 @@ function formatDate(ds) {
 initLearn({ getActiveDateString, formatDate });
 
 // ── Rollover ──
+const GOALS_BACKUP_KEY = 'goals_backup_v1';
+const GOALS_BACKUP_KEEP = 30;
+
+// Keep a copy of every day list before rollover deletes it, so nothing is ever unrecoverable.
+function backupGoalList(key, goals) {
+  if (!goals || goals.length === 0) return;
+  const backup = storeGet(GOALS_BACKUP_KEY) || {};
+  backup[key] = goals;
+  const keys = Object.keys(backup).sort();
+  keys.slice(0, Math.max(0, keys.length - GOALS_BACKUP_KEEP)).forEach(k => delete backup[k]);
+  storeSet(GOALS_BACKUP_KEY, backup);
+}
+
+function carryOverGoal(g) {
+  const copy = { ...g, done: false };
+  delete copy.doneAt;
+  delete copy.queued;
+  return copy;
+}
+
 function runRollover() {
   const activeKey = 'goals:' + getActiveDateString();
-  const keys = storeListKeys('goals:').filter(k => k < activeKey).sort();
+  const tomorrowKey = 'goals:' + getTomorrowDateString();
+  const allKeys = storeListKeys('goals:');
+
+  // Past days: unfinished tasks carry into today.
+  const pastKeys = allKeys.filter(k => k < activeKey).sort();
   const todayGoals = storeGet(activeKey) || [];
   const todayTexts = new Set(todayGoals.map(g => g.text));
-  let changed = false;
-  keys.forEach(k => {
+  pastKeys.forEach(k => {
     const goals = storeGet(k) || [];
+    backupGoalList(k, goals);
     goals.filter(g => !g.done).forEach(g => {
       if (!todayTexts.has(g.text)) {
-        todayGoals.push({ text: g.text, done: false });
+        todayGoals.push(carryOverGoal(g));
         todayTexts.add(g.text);
-        changed = true;
       }
     });
     storeDelete(k);
   });
-  if (changed || keys.length > 0) storeSet(activeKey, todayGoals);
+  if (pastKeys.length > 0) storeSet(activeKey, todayGoals);
+
+  // Lists saved further ahead than tomorrow (e.g. by the old UTC date bug) are never shown — fold them into tomorrow.
+  const futureKeys = allKeys.filter(k => k > tomorrowKey).sort();
+  if (futureKeys.length > 0) {
+    const tomorrowGoals = storeGet(tomorrowKey) || [];
+    const tomorrowTexts = new Set(tomorrowGoals.map(g => g.text));
+    futureKeys.forEach(k => {
+      const goals = storeGet(k) || [];
+      backupGoalList(k, goals);
+      goals.forEach(g => {
+        if (!tomorrowTexts.has(g.text)) {
+          tomorrowGoals.push(carryOverGoal(g));
+          tomorrowTexts.add(g.text);
+        }
+      });
+      storeDelete(k);
+    });
+    storeSet(tomorrowKey, tomorrowGoals);
+  }
+}
+
+// Re-run rollover if the app stays open past the 6 AM day boundary.
+let lastSeenActiveDate = null;
+function checkDayChange() {
+  const active = getActiveDateString();
+  if (lastSeenActiveDate && active !== lastSeenActiveDate) {
+    runRollover();
+    runStreakCheck();
+    refreshAllViews();
+  }
+  lastSeenActiveDate = active;
 }
 
 // ── Streak ──
@@ -3458,6 +3515,7 @@ function renderTomorrowCount() {
   const goals = storeGet(key) || [];
   const el = document.getElementById('gmTomorrowCount');
   el.textContent = goals.length === 1 ? '1 planned' : `${goals.length} planned`;
+  document.getElementById('gmPullBtn').classList.toggle('hidden', goals.length === 0);
   document.getElementById('tomorrowLabel').textContent = `Plan tomorrow — ${formatDate(getTomorrowDateString())}`;
 }
 
@@ -4077,7 +4135,7 @@ function initCrossListDrag() {
     item.done = false;
     delete item.doneAt;
     delete item.queued;
-    if (!toGoals.some(g => g.text === item.text)) toGoals.push(item);
+    toGoals.push(item);
     storeSet(fromKey, fromGoals);
     storeSet(toKey, toGoals);
     loadToday();
@@ -4453,13 +4511,33 @@ document.getElementById('gmPushBtn').addEventListener('click', () => {
   const pending = todayGoals.filter(g => !g.done);
   pending.forEach(g => {
     if (!tomorrowTexts.has(g.text)) {
-      tomorrowGoals.push({ text: g.text, done: false });
+      tomorrowGoals.push(carryOverGoal(g));
       tomorrowTexts.add(g.text);
     }
   });
   const kept = todayGoals.filter(g => g.done);
   storeSet(todayKey, kept);
   storeSet(tomorrowKey, tomorrowGoals);
+  loadToday();
+  loadTomorrow();
+});
+
+// Move everything planned for tomorrow into today
+document.getElementById('gmPullBtn').addEventListener('click', () => {
+  const todayKey    = 'goals:' + getActiveDateString();
+  const tomorrowKey = 'goals:' + getTomorrowDateString();
+  const todayGoals    = storeGet(todayKey)    || [];
+  const tomorrowGoals = storeGet(tomorrowKey) || [];
+  if (tomorrowGoals.length === 0) return;
+  const todayTexts = new Set(todayGoals.map(g => g.text));
+  tomorrowGoals.forEach(g => {
+    if (!todayTexts.has(g.text)) {
+      todayGoals.push(carryOverGoal(g));
+      todayTexts.add(g.text);
+    }
+  });
+  storeSet(todayKey, todayGoals);
+  storeSet(tomorrowKey, []);
   loadToday();
   loadTomorrow();
 });
@@ -4619,7 +4697,7 @@ function prevDateString(ds) {
   const [y, m, d] = ds.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
   dt.setDate(dt.getDate() - 1);
-  return dt.toISOString().slice(0, 10);
+  return localDateString(dt);
 }
 function computeHabitStreak(history, throughDate) {
   let streak = 0;
@@ -5391,6 +5469,11 @@ async function boot() {
   reflectionViewDate = getActiveDateString();
   if (typeof loadReflection === 'function') loadReflection();
   if (typeof loadLearn === 'function') loadLearn();
+  checkDayChange();
+  setInterval(checkDayChange, 60 * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkDayChange();
+  });
 }
 
 boot();
