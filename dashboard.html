@@ -1795,6 +1795,55 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   }
   .dash-panel { display: block; }
+
+  /* ── Reminders ── */
+  .dash-tab-alert, .reminder-alert, .reminder-alert-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #e5484d;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    vertical-align: middle;
+  }
+  .dash-tab-alert { margin-left: 6px; margin-top: -2px; }
+  .dash-tab-alert.hidden { display: none; }
+  .reminder-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .reminder-form .reminder-text-input { flex: 1 1 200px; width: auto; }
+  .reminder-form .reminder-date-input { flex: 0 0 auto; width: auto; color-scheme: dark; }
+  .reminder-add-btn { flex: 0 0 auto; width: auto; margin: 0; padding: 0 20px; }
+  .reminder-hint { margin: 10px 0 14px; font-size: 12px; color: var(--text-tertiary); }
+  .reminder-empty { font-size: 13px; color: var(--text-tertiary); padding: 6px 0; }
+  .reminder-empty.hidden, .reminder-past-title.hidden { display: none; }
+  .reminder-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .reminder-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .reminder-item.is-due { border-color: rgba(229,72,77,0.45); background: rgba(229,72,77,0.08); }
+  .reminder-item-text { flex: 1; font-size: 14px; color: var(--text-primary); word-break: break-word; }
+  .reminder-item-date { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+  .reminder-item.is-due .reminder-item-date { color: #ff8a8d; font-weight: 600; }
+  .reminder-delete {
+    border: none; background: transparent; color: var(--text-tertiary);
+    font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 4px; border-radius: 6px;
+  }
+  .reminder-delete:hover { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+  .reminder-past-title {
+    margin: 18px 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-tertiary);
+  }
+  .reminder-list-past .reminder-item { opacity: 0.55; }
   .dash-panel.hidden { display: none !important; }
 
   /* ── Daily habits (in Today list) ── */
@@ -2845,6 +2894,7 @@
     <button type="button" class="dash-tab is-active" data-tab="today">Today</button>
     <button type="button" class="dash-tab" data-tab="reflection">Reflection</button>
     <button type="button" class="dash-tab" data-tab="learn">Learn</button>
+    <button type="button" class="dash-tab" data-tab="reminders">Reminders<span class="dash-tab-alert hidden" id="remindersTabAlert" title="A reminder is today or tomorrow">!</span></button>
   </nav>
 
   <div class="dash-panel" id="panelToday">
@@ -2967,6 +3017,24 @@
       </div>
       <div class="reflection-history-title">Past reflections</div>
       <div class="reflection-history-list" id="reflectionHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="dash-panel hidden" id="panelReminders">
+    <div class="section">
+      <div class="section-title">Reminders</div>
+      <div class="gm-card reminders-card">
+        <form class="reminder-form" id="reminderForm" autocomplete="off">
+          <input type="text" class="learn-input reminder-text-input" id="reminderTextInput" placeholder="e.g. Doctor's appointment" maxlength="200" required />
+          <input type="date" class="learn-input reminder-date-input" id="reminderDateInput" required />
+          <button type="submit" class="modal-save-btn reminder-add-btn">Add</button>
+        </form>
+        <p class="reminder-hint">A <span class="reminder-alert-inline">!</span> shows the day before and on the day.</p>
+        <div class="reminder-empty" id="reminderEmpty">No reminders yet.</div>
+        <ul class="reminder-list" id="reminderList"></ul>
+        <div class="reminder-past-title hidden" id="reminderPastTitle">Past</div>
+        <ul class="reminder-list reminder-list-past" id="reminderPastList"></ul>
+      </div>
     </div>
   </div>
 
@@ -5030,6 +5098,7 @@ document.getElementById('gmPullBtn').addEventListener('click', () => {
     today: document.getElementById('panelToday'),
     reflection: document.getElementById('panelReflection'),
     learn: document.getElementById('panelLearn'),
+    reminders: document.getElementById('panelReminders'),
   };
   let active = storeGet('dash_active_tab') || 'today';
   if (active === 'habits') active = 'today';
@@ -5043,11 +5112,114 @@ document.getElementById('gmPullBtn').addEventListener('click', () => {
     });
     if (name === 'reflection') loadReflection();
     if (name === 'learn') loadLearn();
+    if (name === 'reminders') loadReminders();
     if (name === 'today') loadToday();
   }
 
   tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
   showTab(panels[active] ? active : 'today');
+})();
+
+// ── Reminders (dated, shows "!" the day before and on the day) ──
+function getReminders() {
+  const list = storeGet('reminders_v1');
+  return Array.isArray(list) ? list : [];
+}
+function saveReminders(list) {
+  storeSet('reminders_v1', list);
+}
+// Uses the real calendar date in the user's timezone (not the 6 AM "active day").
+function reminderDayOffsets() {
+  const now = new Date();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return { today: localDateString(now), tomorrow: localDateString(tomorrow) };
+}
+function reminderIsDue(r, days) {
+  return r.date === days.today || r.date === days.tomorrow;
+}
+function formatReminderDate(dateStr, days) {
+  if (dateStr === days.today) return 'Today';
+  if (dateStr === days.tomorrow) return 'Tomorrow';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const opts = { weekday: 'short', month: 'short', day: 'numeric' };
+  if (y !== new Date().getFullYear()) opts.year = 'numeric';
+  return dt.toLocaleDateString(undefined, opts);
+}
+function updateRemindersAlert() {
+  const days = reminderDayOffsets();
+  const due = getReminders().some(r => reminderIsDue(r, days));
+  const badge = document.getElementById('remindersTabAlert');
+  if (badge) badge.classList.toggle('hidden', !due);
+}
+function renderReminderItem(r, days) {
+  const li = document.createElement('li');
+  const due = reminderIsDue(r, days);
+  li.className = 'reminder-item' + (due ? ' is-due' : '');
+  if (due) {
+    const alert = document.createElement('span');
+    alert.className = 'reminder-alert';
+    alert.textContent = '!';
+    li.appendChild(alert);
+  }
+  const text = document.createElement('span');
+  text.className = 'reminder-item-text';
+  text.textContent = r.text;
+  const date = document.createElement('span');
+  date.className = 'reminder-item-date';
+  date.textContent = formatReminderDate(r.date, days);
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'reminder-delete';
+  del.title = 'Delete reminder';
+  del.setAttribute('aria-label', 'Delete reminder');
+  del.textContent = '×';
+  del.addEventListener('click', () => {
+    saveReminders(getReminders().filter(x => x.id !== r.id));
+    loadReminders();
+  });
+  li.append(text, date, del);
+  return li;
+}
+function loadReminders() {
+  const days = reminderDayOffsets();
+  const all = getReminders().slice().sort((a, b) => a.date.localeCompare(b.date));
+  const upcoming = all.filter(r => r.date >= days.today);
+  const past = all.filter(r => r.date < days.today).reverse();
+  const list = document.getElementById('reminderList');
+  const pastList = document.getElementById('reminderPastList');
+  if (list) {
+    list.innerHTML = '';
+    upcoming.forEach(r => list.appendChild(renderReminderItem(r, days)));
+    pastList.innerHTML = '';
+    past.forEach(r => pastList.appendChild(renderReminderItem(r, days)));
+    document.getElementById('reminderEmpty').classList.toggle('hidden', upcoming.length > 0);
+    document.getElementById('reminderPastTitle').classList.toggle('hidden', past.length === 0);
+  }
+  updateRemindersAlert();
+}
+(function initReminders() {
+  const form = document.getElementById('reminderForm');
+  const textInput = document.getElementById('reminderTextInput');
+  const dateInput = document.getElementById('reminderDateInput');
+  if (!form) return;
+  dateInput.value = reminderDayOffsets().tomorrow;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = textInput.value.trim();
+    const date = dateInput.value;
+    if (!text || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    const list = getReminders();
+    list.push({ id: 'rem_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, date, createdAt: new Date().toISOString() });
+    saveReminders(list);
+    textInput.value = '';
+    loadReminders();
+    textInput.focus();
+  });
+  loadReminders();
+  // Re-check so the "!" appears/clears when the date rolls over while the app stays open.
+  setInterval(loadReminders, 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadReminders(); });
 })();
 
 // ── Daily habits (shown in Today list) ──
@@ -5928,6 +6100,7 @@ function refreshAllViews() {
   loadTomorrow();
   if (typeof loadReflection === 'function') loadReflection();
   if (typeof loadLearn === 'function') loadLearn();
+  if (typeof loadReminders === 'function') loadReminders();
   if (typeof renderGoalTicker === 'function') renderGoalTicker();
 }
 
