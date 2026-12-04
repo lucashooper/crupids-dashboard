@@ -114,7 +114,57 @@ export function initDataTools() {
     refreshDesktopInfo();
   });
   document.getElementById('desktopCheckUpdatesBtn')?.addEventListener('click', () => desktop.checkForUpdates());
-  desktop.onUpdateStatus((s) => setStatus('desktopUpdateStatus', s.message, s.status === 'error'));
+  desktop.onUpdateStatus((s) => {
+    setStatus('desktopUpdateStatus', s.message, s.status === 'error');
+    renderUpdateBanner(s);
+  });
+  desktop.getInfo().then((info) => info.update && renderUpdateBanner(info.update));
   document.getElementById('profilePicWrap')?.addEventListener('click', refreshDesktopInfo);
   refreshDesktopInfo();
+}
+
+// Floating "Update available" card for the Mac app.
+let dismissedVersion = null;
+function renderUpdateBanner(s) {
+  let el = document.getElementById('updateBanner');
+  const active = ['downloading', 'installing', 'restarting'].includes(s.status);
+  const show = (s.status === 'available' && s.latest !== dismissedVersion) || active ||
+    (s.status === 'error' && el && !el.classList.contains('hidden'));
+  if (!show) {
+    el?.classList.add('hidden');
+    return;
+  }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'updateBanner';
+    el.className = 'update-banner';
+    el.innerHTML = `
+      <div class="update-banner__text">
+        <strong class="update-banner__title"></strong>
+        <span class="update-banner__msg"></span>
+      </div>
+      <div class="update-banner__actions">
+        <button type="button" class="update-banner__later">Later</button>
+        <button type="button" class="update-banner__go">Update now</button>
+      </div>
+      <div class="update-banner__bar"><span></span></div>`;
+    document.body.appendChild(el);
+    el.querySelector('.update-banner__later').addEventListener('click', () => {
+      dismissedVersion = el.dataset.version;
+      el.classList.add('hidden');
+    });
+    el.querySelector('.update-banner__go').addEventListener('click', () => desktop.installUpdate());
+  }
+  el.classList.remove('hidden');
+  el.dataset.version = s.latest || '';
+  const v = String(s.latest || '').replace(/^v/, '');
+  el.querySelector('.update-banner__title').textContent =
+    s.status === 'error' ? 'Update failed' : active ? 'Updating…' : `Update available${v ? ` · ${v}` : ''}`;
+  el.querySelector('.update-banner__msg').textContent =
+    s.status === 'available' ? 'Restarts the app. Your data stays put.' : s.message || '';
+  el.querySelector('.update-banner__actions').classList.toggle('hidden', active);
+  el.querySelector('.update-banner__go').textContent = s.status === 'error' ? 'Try again' : 'Update now';
+  const bar = el.querySelector('.update-banner__bar');
+  bar.classList.toggle('hidden', !active);
+  bar.firstElementChild.style.width = typeof s.progress === 'number' && s.progress <= 1 ? `${Math.round(s.progress * 100)}%` : '100%';
 }
