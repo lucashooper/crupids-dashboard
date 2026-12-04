@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('crupidsDesktop', {
   showDataFolder: () => ipcRenderer.invoke('app:showDataFolder'),
   changeDataFolder: () => ipcRenderer.invoke('app:changeDataFolder'),
   checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
   focusWindow: () => ipcRenderer.invoke('app:focusWindow'),
   onUpdateStatus: (cb) => {
     const listener = (_e, status) => cb(status);

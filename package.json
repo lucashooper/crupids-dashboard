@@ -20,7 +20,7 @@
     "@supabase/supabase-js": "^2.106.2"
   },
   "productName": "Crupids Dashboard",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Crupids personal dashboard",
   "author": "Lucas Hooper",
   "main": "electron/main.cjs",

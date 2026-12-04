@@ -17,7 +17,7 @@ const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 
 let state = { status: 'idle', message: '', latest: null, progress: null };
 let busy = false;
-let promptedFor = null;
+let pendingRelease = null;
 
 function broadcast(patch) {
   state = { ...state, ...patch };
@@ -204,7 +204,7 @@ async function promptAndInstall(release, parent) {
   }
 }
 
-async function checkForUpdates({ manual = false } = {}) {
+async function checkForUpdates({ manual = false, inApp = false } = {}) {
   if (busy) return state;
   busy = true;
   const parent = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
@@ -213,7 +213,7 @@ async function checkForUpdates({ manual = false } = {}) {
     const release = await fetchLatestRelease();
     if (!release || !isNewer(release.tag_name, app.getVersion())) {
       broadcast({ status: 'up-to-date', message: `You're on the latest version (${app.getVersion()}).`, latest: release?.tag_name || null });
-      if (manual) {
+      if (manual && !inApp) {
         await dialog.showMessageBox(parent, {
           type: 'info',
           message: "You're up to date",
@@ -222,16 +222,35 @@ async function checkForUpdates({ manual = false } = {}) {
       }
       return state;
     }
-    broadcast({ status: 'available', message: `Version ${release.tag_name.replace(/^v/, '')} is available.`, latest: release.tag_name });
-    if (manual || promptedFor !== release.tag_name) {
-      promptedFor = release.tag_name;
-      await promptAndInstall(release, parent);
-    }
+    pendingRelease = release;
+    broadcast({
+      status: 'available',
+      message: `Version ${release.tag_name.replace(/^v/, '')} is available.`,
+      latest: release.tag_name,
+      notes: String(release.body || '').trim().slice(0, 600),
+    });
+    // The in-app banner handles it; only the app-menu check uses a native dialog.
+    if (manual && !inApp) await promptAndInstall(release, parent);
   } catch (err) {
     broadcast({ status: 'error', message: `Couldn't check for updates: ${err.message}`, progress: null });
-    if (manual) {
+    if (manual && !inApp) {
       await dialog.showMessageBox(parent, { type: 'warning', message: "Couldn't check for updates", detail: err.message });
     }
+  } finally {
+    busy = false;
+  }
+  return state;
+}
+
+async function installPending() {
+  if (busy) return state;
+  if (!pendingRelease) await checkForUpdates({ manual: true, inApp: true });
+  if (!pendingRelease) return state;
+  busy = true;
+  try {
+    await installRelease(pendingRelease);
+  } catch (err) {
+    broadcast({ status: 'error', message: `Update failed: ${err.message}`, progress: null });
   } finally {
     busy = false;
   }
@@ -244,4 +263,4 @@ function startAutoUpdates() {
   setInterval(() => checkForUpdates(), CHECK_EVERY_MS);
 }
 
-module.exports = { checkForUpdates, startAutoUpdates, getUpdateState: () => state, isNewer };
+module.exports = { checkForUpdates, installPending, startAutoUpdates, getUpdateState: () => state, isNewer };

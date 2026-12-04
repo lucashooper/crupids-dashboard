@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { Vault } = require('./vault.cjs');
-const { checkForUpdates, startAutoUpdates, getUpdateState } = require('./updater.cjs');
+const { checkForUpdates, installPending, startAutoUpdates, getUpdateState } = require('./updater.cjs');
 
 const APP_NAME = 'Crupids Dashboard';
 const DIST_DIR = path.join(__dirname, '..', 'dist');
@@ -92,7 +92,8 @@ ipcMain.handle('app:info', () => ({
 
 ipcMain.handle('app:showDataFolder', () => shell.openPath(vault.dir));
 ipcMain.handle('app:changeDataFolder', () => changeDataFolder());
-ipcMain.handle('update:check', () => checkForUpdates({ manual: true }));
+ipcMain.handle('update:check', () => checkForUpdates({ manual: true, inApp: true }));
+ipcMain.handle('update:install', () => installPending());
 
 async function changeDataFolder() {
   const win = BrowserWindow.getFocusedWindow() || mainWindow;

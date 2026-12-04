@@ -2811,6 +2811,21 @@
     -webkit-app-region: drag;
   }
   html.is-desktop #profilePicWrap { position: relative; z-index: 901; -webkit-app-region: no-drag; }
+  .update-banner { position: fixed; top: 44px; right: 18px; z-index: 9999; width: 300px; padding: 14px 16px 12px;
+    border-radius: 16px; background: rgba(28,28,34,.72); border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); color: #f2f2f5; font-size: 13px; animation: updIn .25s ease; }
+  .update-banner.hidden, .update-banner .hidden { display: none !important; }
+  .update-banner__text { display: flex; flex-direction: column; gap: 3px; }
+  .update-banner__title { font-size: 14px; font-weight: 600; }
+  .update-banner__msg { opacity: .7; }
+  .update-banner__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .update-banner__actions button { border-radius: 10px; padding: 6px 12px; font: inherit; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: inherit; }
+  .update-banner__go { background: rgba(255,255,255,.92) !important; color: #111 !important; font-weight: 600; }
+  .update-banner__bar { margin-top: 10px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .update-banner__bar span { display: block; height: 100%; background: #fff; transition: width .2s; }
+  @keyframes updIn { from { opacity: 0; transform: translateY(-8px); } }
 </style>
 </head>
 <body>
