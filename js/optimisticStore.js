@@ -21,6 +21,7 @@ const SYNCED_PREF_KEYS = new Set([
   'dashboard_title',
   'goal_streak_v1',
   'best_streak',
+  'reminders_v1',
 ]);
 
 let cachedUserId = null;
